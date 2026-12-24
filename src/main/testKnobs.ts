@@ -23,6 +23,10 @@ export const testKnobs = {
   serverBusyForMs: positiveNumber('NETFUSE_E2E_SERVER_BUSY_MS', 5 * 60_000),
   silentAfterMs: positiveNumber('NETFUSE_E2E_SILENT_MS', 5_000),
   hedgeAfterMs: positiveNumber('NETFUSE_E2E_HEDGE_MS', 2_000),
+  /** Added to every Steam chunk's decoding and writing, to stand in for a slow processor or a
+   * slow disk; 0: none. */
+  decodeDelayMs: positiveNumber('NETFUSE_E2E_DECODE_DELAY_MS', 0),
+  writeDelayMs: positiveNumber('NETFUSE_E2E_WRITE_DELAY_MS', 0),
   /** How long a plugged-in iPhone gets to become a network before NetFuse says how; see
    * network/iphone.ts. */
   iphoneSettleMs: positiveNumber('NETFUSE_E2E_IPHONE_SETTLE_MS', 10_000)

@@ -1,6 +1,6 @@
 # Steam downloads: design
 
-How NetFuse downloads from Steam, and why it is built this way. It describes the code as of version 0.5.0.
+How NetFuse downloads from Steam, and why it is built this way. It describes the code as of version 0.5.1.
 
 ## Overview
 
@@ -129,10 +129,10 @@ How many streams a network runs is `download/concurrency.ts`:
 
 - It starts with 8 and doubles, up to 32, once all of them are receiving. A count the user picked (`streamsPerNetwork`) is kept instead. The window doesn't offer that choice yet.
 - Streams a server refuses while serving others are closed, and come back one a minute.
-- When most writing streams have been held up for a while, every network is cut to half, until the disk keeps up again. The time a chunk spends being decoded counts as being held up too, so slow decoding reads as a slow disk.
+- When most writing streams have been held up for a while, every network is cut to half, until the disk keeps up again. Only a stream waiting on its write counts as held up: one waiting for its chunk to be decoded is the processor's doing, and cutting streams would not help it.
 - Downloads running at once share a network's 32.
 
-Workers are built with electron-vite's `?modulePath`. The main process reads the bundled file and starts it with `eval`, which works inside the app archive. There are at most four. If none starts, chunks are checked on the main thread.
+Workers are built with electron-vite's `?modulePath`. The main process reads the bundled file and starts it with `eval`, which works inside the app archive. There is one per processor thread but one, at most 16, because decoding LZMA is what limits a fast download. If none starts, chunks are checked on the main thread.
 
 ### Scheduler
 

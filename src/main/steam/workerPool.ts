@@ -10,8 +10,9 @@ import type { ChunkJob, ChunkJobResult } from './chunkWorker'
 // inside app.asar, which the main process's fs reads but a worker thread's loader may not. If no
 // worker can start at all, chunks are decoded on the main thread instead: slower, never wrong.
 
-/** Workers kept: the rest of the cores are left for the main process and the system. */
-const MAX_WORKERS = 4
+/** The most workers kept. One core is left for the main process; decoding LZMA is what limits a
+ * fast download, so the rest are used, up to this many for the memory each worker takes. */
+const MAX_WORKERS = 16
 
 interface Pending {
   resolve: (data: Buffer) => void

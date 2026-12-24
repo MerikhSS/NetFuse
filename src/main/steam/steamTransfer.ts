@@ -482,7 +482,9 @@ export class SteamTransfer implements Transfer {
         if (stream?.served) served++
         if (stream?.attempt) {
           writing++
-          if (this.scheduler.attemptOf(stream.attempt.chunk, state.id)?.finishing) held++
+          // Only a write is the disk's to wait for: a chunk queued for a worker is the
+          // processor's, and counting it would cut streams for a disk that is keeping up.
+          if (this.scheduler.attemptOf(stream.attempt.chunk, state.id)?.beingWritten) held++
         }
       }
       return { id, streams, answered, refused, served }
@@ -704,10 +706,13 @@ export class SteamTransfer implements Transfer {
         Buffer.from(unit.sha, 'hex'),
         unit.size
       )
+      if (testKnobs.decodeDelayMs) await delay(testKnobs.decodeDelayMs, stream.wait)
       // Another attempt finished it meanwhile: these bytes are the same, and not needed.
       if (attempt.reason === 'lost' || this.parts.book.isDone(attempt.chunk)) {
         return { type: 'aborted', reason: 'lost' }
       }
+      if (view) view.beingWritten = true
+      if (testKnobs.writeDelayMs) await delay(testKnobs.writeDelayMs, stream.wait)
       await file.writeChunk(data, unit.targets)
       this.disk.landed(Date.now())
       return { type: 'completed' }
