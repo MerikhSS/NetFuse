@@ -10,6 +10,21 @@
 
   root.NetFuseChangelog = [
     {
+      version: 'v0.5.1',
+      items: [
+        {
+          kind: 'fixed',
+          title: 'No more false “disk can’t keep up”',
+          text: 'On a fast connection, NetFuse could report that a fast disk couldn’t keep up, and halve the streams. It was counting the time spent unpacking the game as time waiting for the disk.'
+        },
+        {
+          kind: 'faster',
+          title: 'Unpacking uses more of your processor',
+          text: 'Downloads were unpacked on at most four processor threads. They now use all but one, up to 16, so a fast connection is held back less on a processor with more. NetFuse uses more processor and memory while downloading.'
+        }
+      ]
+    },
+    {
       version: 'v0.5.0',
       items: [
         {
