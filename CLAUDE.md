@@ -27,7 +27,7 @@ Electron, TypeScript and React desktop app. It downloads the Steam games an acco
 - Match the surrounding style. Comments explain _why_, in plain sentences, and say what a thing is for rather than restating the code.
 - Keep changes focused. No reformatting or refactoring of unrelated code.
 - `src/main/download/`, `src/main/network/` and `src/main/steam/` hold resume, retry and stall logic that prevents data corruption. Changes there need their reasoning written in the PR description.
-- Never push to `main`; it takes changes by pull request only.
+- Never push to `netfuse`; it takes changes by pull request only.
 - Electron security settings stay as they are: context isolation on, no node integration in the renderer. Every renderer-to-main call goes through the typed contract:
   - `src/shared/ipc-contract.ts`
   - `src/shared/ipc-channels.ts`

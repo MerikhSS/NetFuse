@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [netfuse]
   push:
-    branches: [main]
+    branches: [netfuse]
 
 # A second push to a PR makes the first run's answer irrelevant, so don't
 # spend a runner finishing it.

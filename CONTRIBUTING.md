@@ -36,7 +36,7 @@ npm run test:e2e:smoke
 
 CI runs these checks on every pull request, with formatting checked rather than applied — if it flags something, `npm run format` fixes it.
 
-`main` takes changes by pull request only: direct pushes and force-pushes are rejected, and CI has to be green before a PR can merge.
+`netfuse` takes changes by pull request only: direct pushes and force-pushes are rejected, and CI has to be green before a PR can merge.
 
 Please describe how you checked your change manually (which game, its size, which networks) in the PR description.
 
@@ -74,7 +74,7 @@ First bump the version and add its entry at the top of `scripts/changelog.cjs`, 
 ```bash
 npm version <version> --no-git-tag-version     # e.g. 0.2.0
 # add the v<version> entry to scripts/changelog.cjs, open the PR, merge it
-git checkout main && git pull
+git checkout netfuse && git pull
 git tag v<version> && git push origin v<version>
 ```
 
