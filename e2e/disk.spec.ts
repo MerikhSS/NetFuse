@@ -155,3 +155,46 @@ test.describe('destination folder problems @smoke', () => {
     }
   })
 })
+
+// What the window is told when a download's chunks wait, and on what: only writes are the disk's.
+// The delays stand in for a slow processor and a slow disk.
+test.describe('the disk warning', () => {
+  /** bigGame without its link, which Windows only lets NetFuse make with Developer Mode on. */
+  function game(): SteamAppFixture {
+    const big = bigGame()
+    return {
+      ...big,
+      depots: big.depots.map((depot) => ({
+        ...depot,
+        files: depot.files.filter((file) => !((file.flags ?? 0) & 512))
+      }))
+    }
+  }
+
+  test.describe('with slow decoding', () => {
+    test.use({ appEnv: { NETFUSE_E2E_DECODE_DELAY_MS: '250' } })
+
+    test('is not raised, and no stream is cut @smoke', async ({ netfuse, serveSteam }) => {
+      const steam = await serveSteam(game())
+      await netfuse.startSteam(steam, { connections: 'auto' })
+      await netfuse.waitForSteamStatus('completed', 45_000)
+      const states = netfuse.sessions.flat()
+      expect(states.filter((state) => state.diskLimited)).toEqual([])
+    })
+  })
+
+  test.describe('with slow writing', () => {
+    test.use({ appEnv: { NETFUSE_E2E_WRITE_DELAY_MS: '250' } })
+
+    test('is raised @smoke', async ({ netfuse, serveSteam }) => {
+      const steam = await serveSteam(game())
+      const id = await netfuse.startSteam(steam, { connections: 'auto' })
+      await expect
+        .poll(() => netfuse.sessions.flat().some((state) => state.diskLimited), {
+          timeout: 30_000
+        })
+        .toBe(true)
+      await netfuse.api.cancelDownload(id)
+    })
+  })
+})

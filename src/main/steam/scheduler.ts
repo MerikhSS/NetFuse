@@ -23,8 +23,10 @@ export interface SteamAttemptView {
   startedAt: number
   /** Body bytes it has received so far. */
   received: number
-  /** Its body is in and it is being verified or written: the disk, not the network, sets its pace. */
+  /** Its body is in and it is being verified or written: the network no longer sets its pace. */
   finishing?: boolean
+  /** It is verified and being written: the only part of finishing that is the disk's doing. */
+  beingWritten?: boolean
 }
 
 export interface SteamRequester {
